@@ -70,9 +70,9 @@ func run(ctx *cli.Context, choice string) error {
 		if err = runAPI(ctx.Context, c); err != nil {
 			return err
 		}
-		if err = runPushTask(ctx.Context, c); err != nil {
-			return err
-		}
+		// if err = runPushTask(ctx.Context, c); err != nil {
+		// 	return err
+		// }
 		return runTask(ctx.Context, c) // Blocking
 	}
 }
