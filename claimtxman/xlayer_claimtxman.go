@@ -347,7 +347,7 @@ func (tm *ClaimTxManager) monitorTxsXLayer(ctx context.Context) error {
 			if errors.Is(err, ethereum.NotFound) {
 				err := tm.l2Node.SendTransaction(ctx, signedTx)
 				if err != nil {
-					mTxLog.Errorf("failed to send tx %s to network: %v", signedTx.Hash().String(), err)
+					mTxLog.Errorf("For deposit %d, failed to send tx %s to network: %v", mTx.DepositID, signedTx.Hash().String(), err)
 					if err.Error() == ErrNonceTooLow.Error() {
 						mTxLog.Infof("nonce error detected, Nonce used: %d", signedTx.Nonce())
 					}
@@ -362,7 +362,7 @@ func (tm *ClaimTxManager) monitorTxsXLayer(ctx context.Context) error {
 					}
 				}
 			} else if err != nil && !errors.Is(err, ethereum.NotFound) {
-				mTxLog.Error("unexpected error getting TransactionByHash. Error: ", err)
+				mTxLog.Error("For deposit %d, unexpected error getting TransactionByHash. Error: ", mTx.DepositID, err)
 			} else {
 				mTxLog.Infof("signed tx %v already found in the network for the monitored tx.", signedTx.Hash().String())
 			}
