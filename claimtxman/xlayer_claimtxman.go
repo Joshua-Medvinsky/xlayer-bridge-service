@@ -362,7 +362,7 @@ func (tm *ClaimTxManager) monitorTxsXLayer(ctx context.Context) error {
 					}
 				}
 			} else if err != nil && !errors.Is(err, ethereum.NotFound) {
-				mTxLog.Error("For deposit %d, unexpected error getting TransactionByHash. Error: ", mTx.DepositID, err)
+				mTxLog.Errorf("For deposit %d, unexpected error getting TransactionByHash. Error: %v", mTx.DepositID, err)
 			} else {
 				mTxLog.Infof("signed tx %v already found in the network for the monitored tx.", signedTx.Hash().String())
 			}
