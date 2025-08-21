@@ -73,14 +73,14 @@ SentinelConfigFilePath = "/app/sentinel_config.json" # XLayer
     MockPrice = true
 
 [NetworkConfig]
-GenBlockNumber = 0
-PolygonBridgeAddress = "0xFe12ABaa190Ef0c8638Ee0ba9F828BF41368Ca0E"
-PolygonZkEVMGlobalExitRootAddress = "0x8A791620dd6260079BF849Dc5567aDC3F2FdC318"
-PolygonRollupManagerAddress = "0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e"
-L2ClaimCompressorAddress = "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6"
-L2PolygonBridgeAddresses = ["0xFe12ABaa190Ef0c8638Ee0ba9F828BF41368Ca0E"]
+GenBlockNumber = 100
+PolygonBridgeAddress = "0x4B24266C13AFEf2bb60e2C69A4C08A482d81e3CA"
+PolygonZkEVMGlobalExitRootAddress = "0xB8cedD4B9eF683f0887C44a6E4312dC7A6e2fcdB"
+PolygonRollupManagerAddress = "0xE96dBF374555C6993618906629988d39184716B3"
+PolygonZkEvmAddress = "0xE45CCD0757670580a4a3600DE5cef1e45F0Ec2bd"
+L2PolygonBridgeAddresses = ["0x4B24266C13AFEf2bb60e2C69A4C08A482d81e3CA"]
 RequireSovereignChainSmcs = [false]
-L2PolygonZkEVMGlobalExitRootAddresses = ["0xa40d5f56745a118d0906a34e69aec8c0db1cb8fa"]
+L2PolygonZkEVMGlobalExitRootAddresses = ["0xB8cedD4B9eF683f0887C44a6E4312dC7A6e2fcdB"]
 
 [BusinessConfig]
 StandardChainIds = [195]
