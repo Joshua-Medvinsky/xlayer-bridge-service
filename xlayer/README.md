@@ -40,7 +40,13 @@ You will need to import the relevant token before bridging any asset (using Meta
 
 ```bash
 # You can import this token to test the bridge locally.
-L2 WETH Token: 0x17a2a2e444a7f3446877d1b71eaa2b2ae7533baf
+L1 OKB Token: 0x5FbDB2315678afecb367f032d93F642f64180aa3
+L2 WETH Token: 0x95076baf95000f2e67b2f88998a26d82140308ca
+L2 admin: 0x8f8E2d6cF621f30e9a11309D6A56A876281Fd534
+
+# OKB (XLayer uses OKB as gas)
+POL1_DEPLOYER_ADDRESS="0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+POL1_DEPLOYER_PRIVATE_KEY="0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
 ```
 
 2. e2e
