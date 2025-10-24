@@ -135,6 +135,13 @@ func (s *ClientSynchronizer) Sync() error {
 			return err
 		}
 	}
+	if lastBlockSynced.BlockNumber < s.genBlockNumber {
+		log.Debugf("networkID: %d, latest stored block is before regenesis block. Setting regenesis block", s.networkID)
+		lastBlockSynced = &etherman.Block{
+			BlockNumber: s.genBlockNumber,
+			NetworkID:   s.networkID,
+		}
+	}
 	metrics.InitializationTime(time.Since(startInitialization))
 	log.Debugf("NetworkID: %d, initial lastBlockSynced: %+v", s.networkID, lastBlockSynced)
 	for {
@@ -193,7 +200,7 @@ func (s *ClientSynchronizer) Sync() error {
 						}
 					}
 				}
-			} else { // Sync Trusted GlobalExitRoots if L2 network is synced
+			} else {                                      // Sync Trusted GlobalExitRoots if L2 network is synced
 				if s.networkID == 0 || s.sovereignChain { // if it is L1 or sovereignChain, trustedsync must be disabled
 					continue
 				}
@@ -610,6 +617,13 @@ must be reverted. Then, check the previous ethereum block synced, get block info
 hash and has parent. This operation has to be done until a match is found.
 */
 func (s *ClientSynchronizer) checkReorg(latestStoredBlock etherman.Block, syncedBlock *etherman.Block) (*etherman.Block, error) {
+
+	// Skip reorg check after a regenesis
+	if latestStoredBlock.BlockNumber < s.genBlockNumber {
+		log.Debugf("NetworkID: %d, skipping reorg check after a regenesis. Latest stored block: %d, genesis block: %d", s.networkID, latestStoredBlock.BlockNumber, s.genBlockNumber)
+		return nil, nil
+	}
+
 	// This function only needs to worry about reorgs if some of the reorganized blocks contained rollup info.
 	latestStoredEthBlock := latestStoredBlock
 	reorgedBlock := latestStoredBlock
