@@ -135,6 +135,13 @@ func (s *ClientSynchronizer) Sync() error {
 			return err
 		}
 	}
+	if lastBlockSynced.BlockNumber < s.genBlockNumber {
+		log.Debugf("networkID: %d, latest stored block is before regenesis block. Setting regenesis block", s.networkID)
+		lastBlockSynced = &etherman.Block{
+			BlockNumber: s.genBlockNumber,
+			NetworkID:   s.networkID,
+		}
+	}
 	metrics.InitializationTime(time.Since(startInitialization))
 	log.Debugf("NetworkID: %d, initial lastBlockSynced: %+v", s.networkID, lastBlockSynced)
 	for {
