@@ -167,7 +167,6 @@ func (tm *ClaimTxManager) monitorTxsXLayer(ctx context.Context) error {
 	mLog.Infof("found %v monitored tx to process", len(mTxs))
 	metrics.RecordPendingMonitoredTxsCount(len(mTxs))
 
-	isResetNonce := false // it will reset the nonce in one cycle
 	for _, mTx := range mTxs {
 		mTx := mTx // force variable shadowing to avoid pointer conflicts
 		mTxLog := mLog.WithFields("monitoredTx", mTx.DepositID)
@@ -348,24 +347,13 @@ func (tm *ClaimTxManager) monitorTxsXLayer(ctx context.Context) error {
 			if errors.Is(err, ethereum.NotFound) {
 				err := tm.l2Node.SendTransaction(ctx, signedTx)
 				if err != nil {
-					mTxLog.Errorf("failed to send tx %s to network: %v", signedTx.Hash().String(), err)
+					mTxLog.Errorf("For deposit %d, failed to send tx %s to network: %v", mTx.DepositID, signedTx.Hash().String(), err)
 					if err.Error() == ErrNonceTooLow.Error() {
 						mTxLog.Infof("nonce error detected, Nonce used: %d", signedTx.Nonce())
-						if !isResetNonce {
-							isResetNonce = true
-							tm.nonceCache.Remove(mTx.From.Hex())
-							mTxLog.Infof("nonce cache cleared for address %v", mTx.From.Hex())
-						}
 					}
 					if err.Error() == ErrNonceTooHigh.Error() {
 						mTxLog.Infof("nonce error detected, Nonce used: %d", signedTx.Nonce())
-						if !isResetNonce {
-							isResetNonce = true
-							tm.nonceCache.Remove(mTx.From.Hex())
-							mTxLog.Infof("nonce cache cleared for address %v", mTx.From.Hex())
-						}
 					}
-					tm.nonceCache.decr(mTx.From)
 					mTx.RemoveHistory(signedTx)
 					// we should rebuild the monitored tx to fix the nonce
 					err := tm.ReviewMonitoredTxXLayer(ctx, &mTx)
@@ -374,7 +362,7 @@ func (tm *ClaimTxManager) monitorTxsXLayer(ctx context.Context) error {
 					}
 				}
 			} else if err != nil && !errors.Is(err, ethereum.NotFound) {
-				mTxLog.Error("unexpected error getting TransactionByHash. Error: ", err)
+				mTxLog.Errorf("For deposit %d, unexpected error getting TransactionByHash. Error: %v", mTx.DepositID, err)
 			} else {
 				mTxLog.Infof("signed tx %v already found in the network for the monitored tx.", signedTx.Hash().String())
 			}

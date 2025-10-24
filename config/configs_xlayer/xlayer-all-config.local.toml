@@ -31,12 +31,13 @@ ForceL2SyncChunk = true
 
 [SyncDB]
 Database = "postgres"
-User = "test_user"
-Password = "test_password"
-Name = "test_db"
-Host = "zkevm-bridge-db"
-Port = "5432"
-MaxConns = 20
+    [SyncDB.PgStorage]
+    User = "test_user"
+    Password = "test_password"
+    Name = "test_db"
+    Host = "zkevm-bridge-db"
+    Port = "5432"
+    MaxConns = 20
 
 [Etherman]
 L1URL = "http://xlayer-mock-l1-network:8545"
@@ -45,7 +46,6 @@ L1ChainId = 1337 # XLayer
 L2ChainIds = [195] # XLayer
 
 [BridgeController]
-Store = "postgres"
 Height = 32
 
 [BridgeServer]
@@ -57,12 +57,13 @@ MaxPageLimit = 100
 SentinelConfigFilePath = "/app/sentinel_config.json" # XLayer
     [BridgeServer.DB]
     Database = "postgres"
-    User = "test_user"
-    Password = "test_password"
-    Name = "test_db"
-    Host = "zkevm-bridge-db"
-    Port = "5432"
-    MaxConns = 20
+        [BridgeServer.DB.PgStorage]
+        User = "test_user"
+        Password = "test_password"
+        Name = "test_db"
+        Host = "zkevm-bridge-db"
+        Port = "5432"
+        MaxConns = 20
     [BridgeServer.Redis] # XLayer
     IsClusterMode = false
     Addrs = ["xlayer-bridge-redis:6379"]
@@ -72,12 +73,12 @@ SentinelConfigFilePath = "/app/sentinel_config.json" # XLayer
     MockPrice = true
 
 [NetworkConfig]
-GenBlockNumber = 0
-PolygonBridgeAddress = "0x3a277Fa4E78cc1266F32E26c467F99A8eAEfF7c3"
+GenBlockNumber = 100
+PolygonBridgeAddress = "0x4B24266C13AFEf2bb60e2C69A4C08A482d81e3CA"
 PolygonZkEVMGlobalExitRootAddress = "0xB8cedD4B9eF683f0887C44a6E4312dC7A6e2fcdB"
-PolygonRollupManagerAddress = "0x2d42E2899662EFf08b13eeb65b154b904C7a1c8a"
-L2ClaimCompressorAddress = "0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6"
-L2PolygonBridgeAddresses = ["0x3a277Fa4E78cc1266F32E26c467F99A8eAEfF7c3"]
+PolygonRollupManagerAddress = "0xE96dBF374555C6993618906629988d39184716B3"
+PolygonZkEvmAddress = "0xE45CCD0757670580a4a3600DE5cef1e45F0Ec2bd"
+L2PolygonBridgeAddresses = ["0x4B24266C13AFEf2bb60e2C69A4C08A482d81e3CA"]
 RequireSovereignChainSmcs = [false]
 L2PolygonZkEVMGlobalExitRootAddresses = ["0xB8cedD4B9eF683f0887C44a6E4312dC7A6e2fcdB"]
 

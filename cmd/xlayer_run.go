@@ -16,7 +16,6 @@ import (
 	"github.com/0xPolygonHermez/zkevm-bridge-service/server"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/synchronizer"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/utils"
-	"github.com/0xPolygonHermez/zkevm-bridge-service/utils/gerror"
 
 	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/coinmiddleware"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/estimatetime"
@@ -71,9 +70,9 @@ func run(ctx *cli.Context, choice string) error {
 		if err = runAPI(ctx.Context, c); err != nil {
 			return err
 		}
-		if err = runPushTask(ctx.Context, c); err != nil {
-			return err
-		}
+		// if err = runPushTask(ctx.Context, c); err != nil {
+		// 	return err
+		// }
 		return runTask(ctx.Context, c) // Blocking
 	}
 }
@@ -246,14 +245,10 @@ func runTask(ctx context.Context, c *config.XLayerConfig) error {
 	xlayerUtils.InitChainIdManager(networkIDs, chainIDs)
 
 	var bridgeController *bridgectrl.BridgeController
-	if c.UpstreamCfg.BridgeController.Store == "postgres" {
-		bridgeController, err = bridgectrl.NewBridgeController(
-			ctx, c.UpstreamCfg.BridgeController, networkIDs, storage)
-		if err != nil {
-			return err
-		}
-	} else {
-		return gerror.ErrStorageNotRegister
+	bridgeController, err = bridgectrl.NewBridgeController(
+		ctx, c.UpstreamCfg.BridgeController, networkIDs, storage)
+	if err != nil {
+		return err
 	}
 
 	messagePushProducer, closeKafka, err := setupKafkaProducer(c.MessagePushProducer)
