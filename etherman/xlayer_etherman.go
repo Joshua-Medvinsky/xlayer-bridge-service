@@ -12,10 +12,10 @@ import (
 func (etherMan *Client) getFullBlockTime(vLog types.Log) time.Time {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
-	fullBlock, err := etherMan.EtherClient.BlockByHash(ctx, vLog.BlockHash)
+	header, err := etherMan.EtherClient.HeaderByHash(ctx, vLog.BlockHash)
 	if err != nil {
-		log.Warnf("error getting hashParent. BlockNumber: %d. Error: %v", vLog.BlockNumber, err)
+		log.Warnf("error getting block header. BlockNumber: %d. Error: %v", vLog.BlockNumber, err)
 		return time.Now()
 	}
-	return time.Unix(int64(fullBlock.Time()), 0)
+	return time.Unix(int64(header.Time), 0)
 }
