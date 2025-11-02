@@ -37,7 +37,7 @@ type ClientSynchronizer struct {
 	chSynced          chan uint32
 	zkEVMClient       zkEVMClientInterface
 	synced            bool
-	l1RollupExitRoot  common.Hash
+	l1MainnetExitRoot common.Hash
 	allNetworkIDs     []uint32
 	sovereignChain    bool
 	forceSyncChunk    bool
@@ -79,20 +79,20 @@ func NewSynchronizer(
 
 	if networkID == 0 {
 		return &ClientSynchronizer{
-			bridgeCtrl:       bridge,
-			storage:          storage.(storageInterface),
-			etherMan:         ethMan,
-			ctx:              ctx,
-			cancelCtx:        cancel,
-			genBlockNumber:   genBlockNumber,
-			cfg:              cfg,
-			networkID:        networkID,
-			chSynced:         chSynced,
-			chsExitRootEvent: chsExitRootEvent,
-			l1RollupExitRoot: ger.ExitRoots[1],
-			allNetworkIDs:    allNetworkIDs,
-			forceSyncChunk:   false,
-			waitDuration:     time.Duration(0),
+			bridgeCtrl:        bridge,
+			storage:           storage.(storageInterface),
+			etherMan:          ethMan,
+			ctx:               ctx,
+			cancelCtx:         cancel,
+			genBlockNumber:    genBlockNumber,
+			cfg:               cfg,
+			networkID:         networkID,
+			chSynced:          chSynced,
+			chsExitRootEvent:  chsExitRootEvent,
+			l1MainnetExitRoot: ger.ExitRoots[0],
+			allNetworkIDs:     allNetworkIDs,
+			forceSyncChunk:    false,
+			waitDuration:      time.Duration(0),
 		}, nil
 	}
 	return &ClientSynchronizer{
@@ -200,7 +200,7 @@ func (s *ClientSynchronizer) Sync() error {
 						}
 					}
 				}
-			} else {                                      // Sync Trusted GlobalExitRoots if L2 network is synced
+			} else { // Sync Trusted GlobalExitRoots if L2 network is synced
 				if s.networkID == 0 || s.sovereignChain { // if it is L1 or sovereignChain, trustedsync must be disabled
 					continue
 				}
@@ -554,9 +554,9 @@ func (s *ClientSynchronizer) processBlockRange(blocks []etherman.Block, order ma
 			log.Errorf("networkID: %d, error getting latest GER stored on database. Error: %v", s.networkID, err)
 			return err
 		}
-		if s.l1RollupExitRoot != ger.ExitRoots[1] {
+		if s.l1MainnetExitRoot != ger.ExitRoots[0] {
 			log.Debugf("Updating ger: %+v", ger)
-			s.l1RollupExitRoot = ger.ExitRoots[1]
+			s.l1MainnetExitRoot = ger.ExitRoots[0]
 			for _, ch := range s.chsExitRootEvent {
 				ch <- ger
 			}

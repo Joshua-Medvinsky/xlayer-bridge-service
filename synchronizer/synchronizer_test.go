@@ -51,21 +51,21 @@ func NewSynchronizerTest(
 
 	if networkID == 0 {
 		return &ClientSynchronizer{
-			bridgeCtrl:       bridge,
-			storage:          storage.(storageInterface),
-			etherMan:         ethMan,
-			ctx:              ctx,
-			cancelCtx:        cancel,
-			genBlockNumber:   genBlockNumber,
-			cfg:              cfg,
-			networkID:        networkID,
-			chsExitRootEvent: chsExitRootEvent,
-			chSynced:         chSynced,
-			l1RollupExitRoot: ger.ExitRoots[1],
-			allNetworkIDs:    allNetworkIDs,
-			synced:           true,
-			forceSyncChunk:   false,
-			waitDuration:     time.Duration(1 * time.Second),
+			bridgeCtrl:        bridge,
+			storage:           storage.(storageInterface),
+			etherMan:          ethMan,
+			ctx:               ctx,
+			cancelCtx:         cancel,
+			genBlockNumber:    genBlockNumber,
+			cfg:               cfg,
+			networkID:         networkID,
+			chsExitRootEvent:  chsExitRootEvent,
+			chSynced:          chSynced,
+			l1MainnetExitRoot: ger.ExitRoots[0],
+			allNetworkIDs:     allNetworkIDs,
+			synced:            true,
+			forceSyncChunk:    false,
+			waitDuration:      time.Duration(1 * time.Second),
 		}, nil
 	}
 	return &ClientSynchronizer{
