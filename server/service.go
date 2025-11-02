@@ -12,6 +12,7 @@ import (
 	"github.com/0xPolygon/zkevm-bridge-service/log"
 	"github.com/0xPolygon/zkevm-bridge-service/server/metrics"
 	"github.com/0xPolygon/zkevm-bridge-service/utils/gerror"
+	"github.com/0xPolygon/zkevm-bridge-service/xlayer/utils/messagebridge"
 	"github.com/ethereum/go-ethereum/common"
 	lru "github.com/hashicorp/golang-lru/v2"
 )
@@ -48,7 +49,7 @@ func NewBridgeService(cfg Config, height uint8, networks []uint32, storage inter
 		defaultPageLimit: cfg.DefaultPageLimit,
 		maxPageLimit:     cfg.MaxPageLimit,
 		version:          cfg.BridgeVersion,
-		finalizedGER:     cfg.FinalizedGEREnabled,    
+		finalizedGER:     cfg.FinalizedGEREnabled,
 		cache:            cache,
 	}
 }
@@ -354,7 +355,7 @@ func (s *bridgeService) GetBridges(ctx context.Context, req *pb.GetBridgesReques
 	if err != nil {
 		return nil, err
 	}
-	deposits, err := s.storage.GetDeposits(ctx, req.DestAddr, limit, req.Offset, nil)
+	deposits, err := s.storage.GetDepositsXLayer(ctx, req.DestAddr, uint(limit), uint(req.Offset), messagebridge.GetContractAddressList(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -679,10 +680,10 @@ func (s *bridgeService) GetSyncStatus(ctx context.Context, req *pb.GetSyncStatus
 	var returnSyncStatus []*pb.SyncStatus
 	for _, syncStatus := range status {
 		ss := &pb.SyncStatus{
-			NetworkId:      syncStatus.NetworkID,
-			Percentage:     syncStatus.Percentage,
+			NetworkId:       syncStatus.NetworkID,
+			Percentage:      syncStatus.Percentage,
 			RemainingBlocks: syncStatus.RemainingBlocks,
-			Synced:         syncStatus.Synced,
+			Synced:          syncStatus.Synced,
 		}
 		returnSyncStatus = append(returnSyncStatus, ss)
 	}

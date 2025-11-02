@@ -22,6 +22,7 @@ import (
 	"github.com/0xPolygon/zkevm-bridge-service/server"
 	"github.com/0xPolygon/zkevm-bridge-service/synchronizer"
 	"github.com/0xPolygon/zkevm-bridge-service/utils"
+	"github.com/0xPolygon/zkevm-bridge-service/xlayer/utils/messagebridge"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	cli "github.com/urfave/cli/v2"
 )
@@ -157,6 +158,12 @@ func start(ctx *cli.Context) error {
 			monitorChannel(ctx.Context, chsExitRootEvent[i], chsSyncedL2[i], networkIDs[i+1], storage)
 		}
 	}
+
+	// X Layer init message bridge
+	messagebridge.InitUSDCLxLyProcessor(c.BusinessConfig.USDCContractAddresses, c.BusinessConfig.USDCTokenAddresses)
+
+	// X Layer register nacos
+	registerNacos(c.NacosConfig)
 
 	// Wait for an in interrupt.
 	ch := make(chan os.Signal, 1)

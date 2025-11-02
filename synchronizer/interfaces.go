@@ -39,6 +39,9 @@ type storageInterface interface {
 	UpdateL2GER(ctx context.Context, ger etherman.GlobalExitRoot, dbTx interface{}) error
 	AddRemoveL2GER(ctx context.Context, globalExitRoot etherman.GlobalExitRoot, dbTx interface{}) error
 	AddSyncStatus(ctx context.Context, syncStatus etherman.SyncStatus, dbTx interface{}) error
+
+	// XLayer
+	AddDepositXLayer(ctx context.Context, deposit *etherman.Deposit, dbTx interface{}) (uint64, error)
 }
 
 type bridgectrlInterface interface {

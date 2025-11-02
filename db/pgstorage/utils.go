@@ -25,6 +25,20 @@ func RunMigrationsDown(cfg Config) error {
 	return runMigrations(cfg, migrate.Down)
 }
 
+// ClearMigrationRecords clears migration records from gorp_migrations table.
+func ClearMigrationRecords(cfg Config) error {
+	c, err := pgx.ParseConfig("postgres://" + cfg.User + ":" + cfg.Password + "@" + cfg.Host + ":" + cfg.Port + "/" + cfg.Name)
+	if err != nil {
+		return err
+	}
+	db := stdlib.OpenDB(*c)
+	_, err = db.Exec("DELETE FROM public.gorp_migrations;")
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
 // ResetDB.
 func ResetDB(cfg Config) error {
 	c, err := pgx.ParseConfig("postgres://" + cfg.User + ":" + cfg.Password + "@" + cfg.Host + ":" + cfg.Port + "/" + cfg.Name)

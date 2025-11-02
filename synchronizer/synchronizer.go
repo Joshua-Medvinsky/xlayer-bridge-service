@@ -830,7 +830,11 @@ func (s *ClientSynchronizer) processGlobalExitRoot(globalExitRoot etherman.Globa
 func (s *ClientSynchronizer) processDeposit(deposit etherman.Deposit, blockID uint64, dbTx interface{}) error {
 	deposit.BlockID = blockID
 	deposit.NetworkID = s.networkID
-	depositID, err := s.storage.AddDeposit(s.ctx, &deposit, dbTx)
+
+	// Before processing the deposit, we need to replace the destination addresses
+	s.beforeProcessDeposit(&deposit)
+
+	depositID, err := s.storage.AddDepositXLayer(s.ctx, &deposit, dbTx)
 	if err != nil {
 		log.Errorf("networkID: %d, failed to store new deposit locally, BlockNumber: %d, Deposit: %+v err: %v", s.networkID, deposit.BlockNumber, deposit, err)
 		return s.rollback(deposit.BlockNumber, err, dbTx)
@@ -841,6 +845,10 @@ func (s *ClientSynchronizer) processDeposit(deposit etherman.Deposit, blockID ui
 		log.Errorf("networkID: %d, failed to store new deposit in the bridge tree, BlockNumber: %d, Deposit: %+v err: %v", s.networkID, deposit.BlockNumber, deposit, err)
 		return s.rollback(deposit.BlockNumber, err, dbTx)
 	}
+
+	// After processing the deposit, we need to replace the original addresses
+	s.afterProcessDeposit(&deposit, depositID, dbTx)
+
 	s.metrics.DepositAmount(deposit.Amount)
 	return nil
 }

@@ -48,6 +48,9 @@ type Deposit struct {
 	Metadata           []byte
 	// it is only used for the bridge service
 	ReadyForClaim bool
+
+	// XLayer
+	DestContractAddress common.Address
 }
 
 // Claim struct

@@ -7,12 +7,14 @@ import (
 
 	"github.com/0xPolygon/zkevm-bridge-service/bridgectrl"
 	"github.com/0xPolygon/zkevm-bridge-service/claimtxman"
+	businessconfig "github.com/0xPolygon/zkevm-bridge-service/config/business_xlayer"
 	"github.com/0xPolygon/zkevm-bridge-service/db"
 	"github.com/0xPolygon/zkevm-bridge-service/etherman"
 	"github.com/0xPolygon/zkevm-bridge-service/log"
 	"github.com/0xPolygon/zkevm-bridge-service/metrics"
 	"github.com/0xPolygon/zkevm-bridge-service/server"
 	"github.com/0xPolygon/zkevm-bridge-service/synchronizer"
+	"github.com/0xPolygon/zkevm-bridge-service/xlayer/nacos"
 	"github.com/mitchellh/mapstructure"
 	"github.com/spf13/viper"
 )
@@ -29,6 +31,10 @@ type Config struct {
 	// Configuration of the metrics service where metrics will be published
 	Metrics metrics.Config
 	NetworkConfig
+
+	// XLayer
+	BusinessConfig businessconfig.Config
+	NacosConfig    nacos.Config
 }
 
 // Load loads the configuration

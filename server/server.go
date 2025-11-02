@@ -19,6 +19,11 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
+const (
+	// XLayer
+	bridgeEndpointPath = "/priapi/v1/ob/bridge"
+)
+
 // RunServer runs gRPC server and HTTP gateway
 func RunServer(ctx context.Context, cfg Config, bridgeService pb.BridgeServiceServer) error {
 	if len(cfg.GRPCPort) == 0 {
@@ -144,49 +149,61 @@ func runRestServer(ctx context.Context, grpcPort, httpPort string) error {
 	// Whitelist handler - only allow valid API routes defined in proto
 	gatewayHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path := r.URL.Path
-		
+
 		// Define valid API routes based on proto file + grpc-gateway endpoints
 		validRoutes := map[string]bool{
-			"/api":                    true,
-			"/sync":                   true,
-			"/merkle-proof":           true,
-			"/merkle-proof-by-ger":    true,
-			"/bridge":                 true,
-			"/tokenwrapped":           true,
-			"/pending-bridges":        true,
-			"/v2/merkle-proof":        true,
-			"/healthz":                true, // Automatically added by runtime.WithHealthzEndpoint
+			"/api":                 true,
+			"/sync":                true,
+			"/merkle-proof":        true,
+			"/merkle-proof-by-ger": true,
+			"/bridge":              true,
+			"/tokenwrapped":        true,
+			"/pending-bridges":     true,
+			"/v2/merkle-proof":     true,
+			"/healthz":             true, // Automatically added by runtime.WithHealthzEndpoint
 		}
-		
+
 		// Check if path matches valid routes or starts with valid prefixes
-		isValid := validRoutes[path] || 
+		isValid := validRoutes[path] ||
 			strings.HasPrefix(path, "/bridges/") ||
 			strings.HasPrefix(path, "/claims/")
-		
+
 		if !isValid {
 			// Return 404 for invalid routes without involving grpc-gateway
 			w.Header().Set("Access-Control-Allow-Origin", "*")
 			w.Header().Set("Content-Type", "application/json")
-			
+
 			if r.Method == "OPTIONS" {
 				preflightHandler(w, r)
 				w.WriteHeader(http.StatusOK)
 				return
 			}
-			
+
 			w.WriteHeader(http.StatusNotFound)
 			_, _ = w.Write([]byte(`{"error":"Not Found","path":"` + path + `"}`))
 			return
 		}
-		
+
 		// Valid routes go to grpc-gateway with CORS
 		allowCORS(mux).ServeHTTP(w, r)
 	})
 
+	// XLayer: Create httpMux with bridgeEndpointPath prefix
+	httpMux := http.NewServeMux()
+	httpMux.Handle(bridgeEndpointPath+"/", http.StripPrefix(bridgeEndpointPath, gatewayHandler))
+	httpMux.Handle("/", gatewayHandler)
+
+	// XLayer: Support route correction via environment variable
+	routeCorrection := os.Getenv("BS_REROUTE_URI")
+	if routeCorrection != "" {
+		httpMux.Handle(routeCorrection+bridgeEndpointPath+"/", http.StripPrefix(routeCorrection+bridgeEndpointPath, gatewayHandler))
+		log.Debugw("Bridge route correction", "routeCorrection", routeCorrection, "fullPath", routeCorrection+bridgeEndpointPath+"/")
+	}
+
 	srv := &http.Server{
 		ReadTimeout: 1 * time.Second, //nolint:mnd
 		Addr:        ":" + httpPort,
-		Handler:     gatewayHandler,
+		Handler:     allowCORS(httpMux), // XLayer: Use httpMux with bridgeEndpointPath
 	}
 
 	c := make(chan os.Signal, 1)
