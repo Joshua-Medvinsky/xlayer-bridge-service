@@ -95,6 +95,19 @@ func (tm *ClaimTxManager) processDepositStatusL2(ger *etherman.GlobalExitRoot) e
 }
 
 func (tm *ClaimTxManager) processDepositStatusL1(newGer *etherman.GlobalExitRoot) error {
+
+	delayDuration := 5 * time.Minute
+
+	log.Infof("RollupID: %d, Mainnet exitroot updated, waiting %v before processing claims",
+		tm.rollupID, delayDuration)
+
+	select {
+	case <-tm.ctx.Done():
+		return fmt.Errorf("context cancelled while waiting for GER sync delay")
+	case <-time.After(delayDuration):
+		log.Infof("RollupID: %d, Delay complete, proceeding with claim processing", tm.rollupID)
+	}
+
 	deposits, err := tm.getDeposits(newGer)
 	if err != nil {
 		return err
