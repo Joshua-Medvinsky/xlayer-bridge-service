@@ -1,0 +1,64 @@
+/**
+* XLayer specific messages for bridge service.
+**/
+
+syntax = "proto3";
+package bridge.v1;
+
+option go_package = "github.com/0xPolygon/zkevm-bridge-service/bridgetree/pb";
+
+// XLayer messages
+
+enum ErrorCode {
+    ERROR_OK = 0;
+    // Start from 1000 so that it will not conflict with gRPC error code range
+    ERROR_DEFAULT = 1000;
+    ERROR_BUSINESS = 1001; // General business error
+    ERROR_IP_RESTRICTED = 1009;
+}
+
+// Coin info message
+message CoinInfo {
+    string symbol = 1;
+    string name = 2;
+    uint64 decimals = 3;
+    uint64 chainId = 4;
+    uint32 networkId = 5;
+    string logoLink = 6;
+    string address = 7;
+}
+
+message GetMainCoinsRequest {
+    uint32 networkId = 1;
+}
+
+message CommonCoinsResponse {
+    uint32 code = 1;
+    string msg = 2;
+    string error_code = 3;
+    string error_message = 4;
+    string detailMsg = 5;
+    repeated CoinInfo data = 6;
+}
+
+message GetSmtProofRequest {
+    uint64 index = 1;
+    uint32 fromChain = 2;
+}
+
+message CommonProofResponse {
+    uint32 code = 1;
+    string msg = 2;
+    string error_code = 3;
+    string error_message = 4;
+    string detailMsg = 5;
+    ProofDetail data = 6;
+}
+
+message ProofDetail {
+    repeated string smtProof = 1;
+    repeated string rollupSmtProof = 2;
+    string mainnetExitRoot = 3;
+    string rollupExitRoot = 4;
+}
+

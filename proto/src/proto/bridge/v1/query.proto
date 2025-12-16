@@ -6,6 +6,7 @@ syntax = "proto3";
 package bridge.v1;
 
 import "google/api/annotations.proto";
+import "xlayer.proto";
 
 option go_package = "github.com/0xPolygon/zkevm-bridge-service/bridgetree/pb";
 
@@ -77,6 +78,19 @@ service BridgeService {
     rpc GetProofV2(GetProofV2Request) returns (GetProofResponse) {
         option (google.api.http) = {
             get: "/v2/merkle-proof"
+        };
+    }
+
+    /// Get the list of all the main coins of a specified network
+    rpc GetMainCoins(GetMainCoinsRequest) returns (CommonCoinsResponse) {
+        option (google.api.http) = {
+            get: "/main-coins/{networkId}",
+        };
+    }
+
+    rpc GetSmtProof(GetSmtProofRequest) returns (CommonProofResponse) {
+        option (google.api.http) = {
+            get: "/smt-proof",
         };
     }
 }

@@ -160,13 +160,15 @@ func runRestServer(ctx context.Context, grpcPort, httpPort string) error {
 			"/tokenwrapped":        true,
 			"/pending-bridges":     true,
 			"/v2/merkle-proof":     true,
+			"/smt-proof":           true,
 			"/healthz":             true, // Automatically added by runtime.WithHealthzEndpoint
 		}
 
 		// Check if path matches valid routes or starts with valid prefixes
 		isValid := validRoutes[path] ||
 			strings.HasPrefix(path, "/bridges/") ||
-			strings.HasPrefix(path, "/claims/")
+			strings.HasPrefix(path, "/claims/") ||
+			strings.HasPrefix(path, "/main-coins/")
 
 		if !isValid {
 			// Return 404 for invalid routes without involving grpc-gateway
