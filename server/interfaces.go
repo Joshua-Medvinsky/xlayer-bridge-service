@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 
+	"github.com/0xPolygon/zkevm-bridge-service/bridgectrl/pb"
 	"github.com/0xPolygon/zkevm-bridge-service/etherman"
 	"github.com/ethereum/go-ethereum/common"
 )
@@ -27,4 +28,5 @@ type bridgeServiceStorage interface {
 
 	// XLayer
 	GetDepositsXLayer(ctx context.Context, destAddr string, limit uint, offset uint, messageAllowlist []common.Address, dbTx interface{}) ([]*etherman.Deposit, error)
+	GetMainCoins(ctx context.Context, networkID uint32, dbTx interface{}) ([]*pb.CoinInfo, error)
 }

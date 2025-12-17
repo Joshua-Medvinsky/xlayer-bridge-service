@@ -47,13 +47,18 @@ func (s *bridgeService) GetSmtProof(ctx context.Context, req *pb.GetSmtProofRequ
 
 // GetMainCoins returns the info of the main coins in a network
 // Bridge rest API endpoint
-// Note: This is a simplified implementation. For full functionality, mainCoinsCache needs to be configured.
 func (s *bridgeService) GetMainCoins(ctx context.Context, req *pb.GetMainCoinsRequest) (*pb.CommonCoinsResponse, error) {
-	// TODO: Implement mainCoinsCache integration when available
-	// For now, return empty list with success code
-	log.Warnf("GetMainCoins called for networkId: %v, but mainCoinsCache is not configured", req.NetworkId)
+	coins, err := s.storage.GetMainCoins(ctx, req.NetworkId, nil)
+	if err != nil {
+		log.Errorf("get main coins from database failed for networkId: %v, error: %v", req.NetworkId, err)
+		return &pb.CommonCoinsResponse{
+			Code: uint32(pb.ErrorCode_ERROR_DEFAULT),
+			Msg:  "Failed to get main coins",
+		}, nil
+	}
+
 	return &pb.CommonCoinsResponse{
 		Code: uint32(pb.ErrorCode_ERROR_OK),
-		Data: []*pb.CoinInfo{},
+		Data: coins,
 	}, nil
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"math/big"
 
+	"github.com/0xPolygon/zkevm-bridge-service/bridgectrl/pb"
 	"github.com/0xPolygon/zkevm-bridge-service/etherman"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/lib/pq"
@@ -55,4 +56,42 @@ func (p *PostgresStorage) getDepositList(ctx context.Context, sql string, dbTx i
 	}
 
 	return deposits, nil
+}
+
+// GetMainCoins gets the main coins list for a specific network.
+func (p *PostgresStorage) GetMainCoins(ctx context.Context, networkID uint32, dbTx interface{}) ([]*pb.CoinInfo, error) {
+	const getMainCoinsSQL = `
+		SELECT symbol, name, decimals, chain_id, network_id, logo_link, address
+		FROM common.main_coins
+		WHERE network_id = $1 AND is_deleted = false
+		ORDER BY display_order ASC, id ASC`
+
+	rows, err := p.getExecQuerier(dbTx).Query(ctx, getMainCoinsSQL, networkID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	coins := make([]*pb.CoinInfo, 0)
+	for rows.Next() {
+		var coin pb.CoinInfo
+		var addressBytes []byte
+		err = rows.Scan(&coin.Symbol, &coin.Name, &coin.Decimals, &coin.ChainId, &coin.NetworkId, &coin.LogoLink, &addressBytes)
+		if err != nil {
+			return nil, err
+		}
+		coin.Address = common.BytesToAddress(addressBytes).Hex()
+		coins = append(coins, &coin)
+	}
+
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
+
+	// Return empty slice instead of nil if no rows found
+	if coins == nil {
+		coins = []*pb.CoinInfo{}
+	}
+
+	return coins, nil
 }
