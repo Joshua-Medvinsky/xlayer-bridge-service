@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"os/signal"
 
@@ -88,11 +89,16 @@ func waitUnlessInterrupt() {
 }
 
 func registerNacos(cfg nacos.Config) {
-	var err error
-	if cfg.NacosUrls != "" {
-		err = nacos.InitNacosClient(cfg.NacosUrls, cfg.NamespaceId, cfg.ApplicationName, cfg.ExternalListenAddr)
+	if cfg.NacosUrls == "" {
+		return
 	}
-	log.Debugf("Init nacos NacosUrls[%s] NamespaceId[%s] ApplicationName[%s] ExternalListenAddr[%s] Error[%v]", cfg.NacosUrls, cfg.NamespaceId, cfg.ApplicationName, cfg.ExternalListenAddr, err)
+	externalIP := cfg.ExternalIP
+	if os.Getenv("MY_POD_IP") != "" {
+		externalIP = os.Getenv("MY_POD_IP")
+	}
+	externalListenAddr := fmt.Sprintf("%s:%s", externalIP, cfg.ExternalPort)
+	err := nacos.InitNacosClient(cfg.NacosUrls, cfg.NamespaceId, cfg.ApplicationName, externalListenAddr)
+	log.Debugf("Init nacos NacosUrls[%s] NamespaceId[%s] ApplicationName[%s] ExternalListenAddr[%s] Error[%v]", cfg.NacosUrls, cfg.NamespaceId, cfg.ApplicationName, externalListenAddr, err)
 }
 
 func enableMetrics(c *config.XLayerConfig) {
