@@ -22,7 +22,6 @@ import (
 	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/localcache"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/pushtask"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/redisstorage"
-	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/sentinel"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/utils/messagebridge"
 
 	client "github.com/0xPolygonHermez/zkevm-bridge-service/jsonrpcclient"
@@ -136,9 +135,9 @@ func runAPI(ctx context.Context, c *config.XLayerConfig) error {
 
 	registerNacos(c.NacosConfig)
 
-	if err := sentinel.InitFileDataSource(c.BridgeServer.SentinelConfigFilePath); err != nil {
-		return err
-	}
+	//	if err := sentinel.InitFileDataSource(c.BridgeServer.SentinelConfigFilePath); err != nil {
+	//		return err
+	//	}
 
 	bridgeService := server.NewBridgeService(c.UpstreamCfg.BridgeServer, c.UpstreamCfg.BridgeController.Height, networkIDs, apiStorage).
 		WithRedisStorage(redisStorage).
