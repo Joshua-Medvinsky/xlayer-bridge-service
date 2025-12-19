@@ -57,7 +57,7 @@ type redisStorageImpl struct {
 
 func NewRedisStorage(cfg Config) (RedisStorage, error) {
 	if len(cfg.Addrs) == 0 {
-		return nil, errors.New("redis address is empty")
+		return nil, nil
 	}
 	var client RedisClient
 	if cfg.IsClusterMode {
