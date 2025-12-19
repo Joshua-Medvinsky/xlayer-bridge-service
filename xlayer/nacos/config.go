@@ -5,5 +5,5 @@ type Config struct {
 	NamespaceId     string `mapstructure:"NamespaceId"`
 	ApplicationName string `mapstructure:"ApplicationName"`
 	ExternalIP      string `mapstructure:"ExternalIP"`
-	ExternalPort    string `mapstructure:"ExternalIP"`
+	ExternalPort    string `mapstructure:"ExternalPort"`
 }
