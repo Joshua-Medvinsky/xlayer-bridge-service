@@ -334,7 +334,7 @@ func (s *bridgeService) GetAllTransactions(ctx context.Context, req *pb.GetAllTr
 		logoCacheKey := tokenlogoinfo.GetTokenLogoMapKey(transaction.GetBridgeToken(), chainId)
 		transactionMap[logoCacheKey] = append(transactionMap[logoCacheKey], transaction)
 	}
-	tokenlogoinfo.FillLogoInfos(ctx, rsstore, transactionMap)
+	//	tokenlogoinfo.FillLogoInfos(ctx, rsstore, transactionMap)
 
 	return &pb.CommonTransactionsResponse{
 		Code: uint32(pb.ErrorCode_ERROR_OK),
