@@ -90,6 +90,9 @@ func NewRedisStorage(cfg Config) (RedisStorage, error) {
 }
 
 func (s *redisStorageImpl) addKeyPrefix(key string) string {
+	if s == nil || s.keyPrefix == "" {
+		return key
+	}
 	return s.keyPrefix + key
 }
 
@@ -130,11 +133,11 @@ func (s *redisStorageImpl) SetCoinPrice(ctx context.Context, prices []*pb.Symbol
 }
 
 func (s *redisStorageImpl) getCoinPrice(ctx context.Context, symbols []*pb.SymbolInfo) ([]*pb.SymbolPrice, error) {
-	if len(symbols) == 0 {
-		return nil, nil
-	}
 	if s == nil || s.client == nil {
 		return nil, errors.New("redis client is nil")
+	}
+	if len(symbols) == 0 {
+		return nil, nil
 	}
 
 	var keyList []string
@@ -174,6 +177,9 @@ func (s *redisStorageImpl) getCoinPrice(ctx context.Context, symbols []*pb.Symbo
 }
 
 func (s *redisStorageImpl) GetCoinPrice(ctx context.Context, symbols []*pb.SymbolInfo) ([]*pb.SymbolPrice, error) {
+	if s == nil || s.client == nil {
+		return nil, errors.New("redis client is nil")
+	}
 	log.Debugf("GetCoinPrice size[%v]", len(symbols))
 	var priceList []*pb.SymbolPrice
 	var err error
@@ -293,64 +299,110 @@ func (s *redisStorageImpl) ReleaseLock(ctx context.Context, lockKey string) erro
 }
 
 func (s *redisStorageImpl) SetCommitBatchNum(ctx context.Context, batchNum uint64) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	return s.setFoundation(ctx, s.addKeyPrefix(latestCommitBatchNumKey), batchNum, 0)
 }
 
 func (s *redisStorageImpl) GetCommitBatchNum(ctx context.Context) (uint64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	return s.getIntCacheFoundation(ctx, s.addKeyPrefix(latestCommitBatchNumKey))
 }
 
 func (s *redisStorageImpl) SetCommitMaxBlockNum(ctx context.Context, blockNum uint64) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	return s.setFoundation(ctx, s.addKeyPrefix(maxCommitBlockNumKey), blockNum, 0)
 }
 
 func (s *redisStorageImpl) GetCommitMaxBlockNum(ctx context.Context) (uint64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	return s.getIntCacheFoundation(ctx, s.addKeyPrefix(maxCommitBlockNumKey))
 }
 
 func (s *redisStorageImpl) SetAvgCommitDuration(ctx context.Context, duration int64) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	return s.setFoundation(ctx, s.addKeyPrefix(avgCommitDurationKey), duration, 0)
 }
 
 func (s *redisStorageImpl) SetL2BlockCommitTime(ctx context.Context, blockNum uint64, commitTimestamp int64) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	key := s.addKeyPrefix(s.buildL2BlockCommitTimeCacheKey(blockNum))
 	return s.setFoundation(ctx, key, commitTimestamp, durationFor48h)
 }
 func (s *redisStorageImpl) GetL2BlockCommitTime(ctx context.Context, blockNum uint64) (uint64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	key := s.addKeyPrefix(s.buildL2BlockCommitTimeCacheKey(blockNum))
 	return s.getIntCacheFoundation(ctx, key)
 }
 
 func (s *redisStorageImpl) buildL2BlockCommitTimeCacheKey(blockNum uint64) string {
+	if s == nil || s.client == nil {
+		return ""
+	}
 	return l2BlockCommitTimeKey + strconv.FormatUint(blockNum, 10)
 }
 
 func (s *redisStorageImpl) GetAvgCommitDuration(ctx context.Context) (uint64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	return s.getIntCacheFoundation(ctx, s.addKeyPrefix(avgCommitDurationKey))
 }
 
 func (s *redisStorageImpl) LPushCommitTime(ctx context.Context, commitTimeTimestamp int64) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	_, err := s.lPushFoundation(ctx, s.addKeyPrefix(commitBatchTimeListKey), commitTimeTimestamp)
 	return err
 }
 
 func (s *redisStorageImpl) LLenCommitTimeList(ctx context.Context) (int64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	return s.lLenFoundation(ctx, s.addKeyPrefix(commitBatchTimeListKey))
 }
 
 func (s *redisStorageImpl) RPopCommitTime(ctx context.Context) (int64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	return s.rPopIntCacheFoundation(ctx, s.addKeyPrefix(commitBatchTimeListKey))
 }
 
 func (s *redisStorageImpl) SetVerifyBatchNum(ctx context.Context, batchNum uint64) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	return s.setFoundation(ctx, s.addKeyPrefix(latestVerifyBatchNumKey), batchNum, 0)
 }
 
 func (s *redisStorageImpl) GetVerifyBatchNum(ctx context.Context) (uint64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
+
 	return s.getIntCacheFoundation(ctx, s.addKeyPrefix(latestVerifyBatchNumKey))
 }
 
 func (s *redisStorageImpl) SetAvgVerifyDuration(ctx context.Context, duration int64) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	return s.setFoundation(ctx, s.addKeyPrefix(avgVerifyDurationKey), duration, 0)
 }
 
@@ -359,15 +411,24 @@ func (s *redisStorageImpl) GetAvgVerifyDuration(ctx context.Context) (uint64, er
 }
 
 func (s *redisStorageImpl) LPushVerifyTime(ctx context.Context, commitTimeTimestamp int64) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	_, err := s.lPushFoundation(ctx, s.addKeyPrefix(verifyBatchTimeListKey), commitTimeTimestamp)
 	return err
 }
 
 func (s *redisStorageImpl) LLenVerifyTimeList(ctx context.Context) (int64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	return s.lLenFoundation(ctx, s.addKeyPrefix(verifyBatchTimeListKey))
 }
 
 func (s *redisStorageImpl) RPopVerifyTime(ctx context.Context) (int64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	return s.rPopIntCacheFoundation(ctx, s.addKeyPrefix(verifyBatchTimeListKey))
 }
 
@@ -459,6 +520,9 @@ func (s *redisStorageImpl) rPopIntCacheFoundation(ctx context.Context, key strin
 }
 
 func (s *redisStorageImpl) SetTokenLogoInfo(ctx context.Context, keySuffix string, logoInfo tokenlogo.LogoInfo) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	value, err := json.Marshal(logoInfo)
 	if err != nil {
 		return errors.Wrap(err, "failed to convert logoInfo to string")
@@ -510,10 +574,16 @@ func getBlockDepositListKey(networkID uint, blockNum uint64) string {
 }
 
 func (s *redisStorageImpl) getLargeInfosCacheKey(keySuffix string) string {
+	if s == nil || s.client == nil {
+		return ""
+	}
 	return s.addKeyPrefix(largeTxInfosKey + keySuffix)
 }
 
 func (s *redisStorageImpl) AddLargeTransaction(ctx context.Context, keySuffix string, largeTxInfo *pb.LargeTxInfo) (int64, error) {
+	if s == nil || s.client == nil {
+		return 0, errors.New("redis client is nil")
+	}
 	largeTxInfoStr, err := protojson.Marshal(largeTxInfo)
 	if err != nil {
 		return 0, errors.Wrap(err, fmt.Sprintf("failed convert large tx info to str, hash: %v", largeTxInfo.Hash))
@@ -522,6 +592,9 @@ func (s *redisStorageImpl) AddLargeTransaction(ctx context.Context, keySuffix st
 }
 
 func (s *redisStorageImpl) GetLargeTransactions(ctx context.Context, keySuffix string) ([]*pb.LargeTxInfo, error) {
+	if s == nil || s.client == nil {
+		return nil, errors.New("redis client is nil")
+	}
 	cache, err := s.LRangeFoundation(ctx, s.getLargeInfosCacheKey(keySuffix), 0, -1)
 	if err != nil {
 		return nil, errors.Wrap(err, fmt.Sprintf("failed to get large tx cache for key: %v", keySuffix))
@@ -540,6 +613,9 @@ func (s *redisStorageImpl) GetLargeTransactions(ctx context.Context, keySuffix s
 }
 
 func (s *redisStorageImpl) DelLargeTransactions(ctx context.Context, keySuffix string) error {
+	if s == nil || s.client == nil {
+		return errors.New("redis client is nil")
+	}
 	err := s.delFoundation(ctx, s.getLargeInfosCacheKey(keySuffix))
 	if err != nil {
 		return errors.Wrap(err, fmt.Sprintf("failed to del large tx cache for key: %v", keySuffix))
@@ -548,6 +624,9 @@ func (s *redisStorageImpl) DelLargeTransactions(ctx context.Context, keySuffix s
 }
 
 func (s *redisStorageImpl) ExpireLargeTransactions(ctx context.Context, key string, expiration time.Duration) (bool, error) {
+	if s == nil || s.client == nil {
+		return false, errors.New("redis client is nil")
+	}
 	return s.expireKeyFoundation(ctx, s.getLargeInfosCacheKey(key), expiration)
 }
 
