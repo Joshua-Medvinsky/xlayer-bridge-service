@@ -269,11 +269,11 @@ func (s *bridgeService) GetAllTransactions(ctx context.Context, req *pb.GetAllTr
 		deposits = deposits[0:limit]
 	}
 
-	l1BlockNum, _ := rsstore.GetL1BlockNum(ctx)
-	l2CommitBlockNum, _ := rsstore.GetCommitMaxBlockNum(ctx)
-	l2AvgCommitDuration := pushtask.GetAvgCommitDuration(ctx, rsstore)
-	l2AvgVerifyDuration := pushtask.GetAvgVerifyDuration(ctx, rsstore)
-	currTime := time.Now()
+	//	l1BlockNum, _ := rsstore.GetL1BlockNum(ctx)
+	//	l2CommitBlockNum, _ := rsstore.GetCommitMaxBlockNum(ctx)
+	//	l2AvgCommitDuration := pushtask.GetAvgCommitDuration(ctx, rsstore)
+	//  l2AvgVerifyDuration := pushtask.GetAvgVerifyDuration(ctx, rsstore)
+	//  currTime := time.Now()
 
 	var pbTransactions []*pb.Transaction
 	transactionMap := make(map[string][]*pb.Transaction)
@@ -311,16 +311,16 @@ func (s *bridgeService) GetAllTransactions(ctx context.Context, req *pb.GetAllTr
 		} else {
 			// For L1->L2, when ready_for_claim is false, but there have been more than 64 block confirmations,
 			// should also display the status as "L2 executing" (pending auto claim)
-			if deposit.NetworkID == 0 {
-				if l1BlockNum-deposit.BlockNumber >= xlUtils.L1TargetBlockConfirmations {
-					transaction.Status = uint32(pb.TransactionStatus_TX_PENDING_AUTO_CLAIM)
-				}
-			} else {
-				if l2CommitBlockNum >= deposit.BlockNumber {
-					transaction.Status = uint32(pb.TransactionStatus_TX_PENDING_VERIFICATION)
-				}
-				s.setDurationForL2Deposit(ctx, l2AvgCommitDuration, l2AvgVerifyDuration, currTime, transaction, deposit.Time)
-			}
+			//			if deposit.NetworkID == 0 {
+			//				if l1BlockNum-deposit.BlockNumber >= xlUtils.L1TargetBlockConfirmations {
+			//					transaction.Status = uint32(pb.TransactionStatus_TX_PENDING_AUTO_CLAIM)
+			//				}
+			//			} else {
+			//				if l2CommitBlockNum >= deposit.BlockNumber {
+			//					transaction.Status = uint32(pb.TransactionStatus_TX_PENDING_VERIFICATION)
+			//				}
+			//				s.setDurationForL2Deposit(ctx, l2AvgCommitDuration, l2AvgVerifyDuration, currTime, transaction, deposit.Time)
+			//			}
 		}
 		// chain id convert to ok inner chain id
 		if transaction.FromChainId != 0 {
