@@ -22,6 +22,7 @@ import (
 	"github.com/0xPolygonHermez/zkevm-bridge-service/server"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/synchronizer"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/utils"
+	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/utils/messagebridge"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	cli "github.com/urfave/cli/v2"
 )
@@ -47,6 +48,14 @@ func start(ctx *cli.Context) error {
 	}
 	setupLog(c.Log)
 	logVersion()
+
+	xc, err := config.LoadXLayerCfg(c)
+	if err != nil {
+		log.Error(err)
+		return err
+	}
+	messagebridge.InitUSDCLxLyProcessor(xc.BusinessConfig.USDCContractAddresses, xc.BusinessConfig.USDCTokenAddresses)
+
 	err = db.RunMigrations(c.SyncDB)
 	if err != nil {
 		log.Error(err)

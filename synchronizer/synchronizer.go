@@ -780,9 +780,7 @@ func (s *ClientSynchronizer) processGlobalExitRoot(globalExitRoot etherman.Globa
 }
 
 func (s *ClientSynchronizer) processDeposit(deposit etherman.Deposit, blockID uint64, dbTx interface{}) error {
-	if s.redisStorage != nil {
-		s.beforeProcessDeposit(&deposit) // XLayer
-	}
+	s.beforeProcessDeposit(&deposit) // XLayer: replace deposit addresses, no redis dependency
 	deposit.BlockID = blockID
 	deposit.NetworkID = s.networkID
 	depositID, err := s.storage.AddDepositXLayer(s.ctx, &deposit, dbTx) // XLayer (adds dest contract addr)
