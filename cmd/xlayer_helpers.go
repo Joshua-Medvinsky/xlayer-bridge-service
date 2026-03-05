@@ -15,22 +15,22 @@ import (
 	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/nacos"
 	"github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/tokenlogoinfo"
 
-	kmsDB "github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/kms"
+	// kmsDB "github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/kms"
 	xlayerUtils "github.com/0xPolygonHermez/zkevm-bridge-service/xlayer/utils"
 )
 
-func loadKmsPasswords(c *config.Config) error {
-	var err error
-	c.BridgeServer.DB.PgStorage.Password, err = kmsDB.GetDBPassword(c.BridgeServer.DB.PgStorage.Password)
-	if err != nil {
-		log.Fatal(err)
-	}
-	c.SyncDB.PgStorage.Password, err = kmsDB.GetDBPassword(c.SyncDB.PgStorage.Password)
-	if err != nil {
-		log.Fatal(err)
-	}
-	return nil
-}
+// func loadKmsPasswords(c *config.Config) error {
+// 	var err error
+// 	c.BridgeServer.DB.PgStorage.Password, err = kmsDB.GetDBPassword(c.BridgeServer.DB.PgStorage.Password)
+// 	if err != nil {
+// 		log.Fatal(err)
+// 	}
+// 	c.SyncDB.PgStorage.Password, err = kmsDB.GetDBPassword(c.SyncDB.PgStorage.Password)
+// 	if err != nil {
+// 		log.Fatal(err)
+// 	}
+// 	return nil
+// }
 
 func setupConfigAndLog(ctx *cli.Context) (*config.XLayerConfig, error) {
 	configFilePath := ctx.String(flagCfg)
@@ -40,9 +40,9 @@ func setupConfigAndLog(ctx *cli.Context) (*config.XLayerConfig, error) {
 		return nil, err
 	}
 
-	if err = loadKmsPasswords(cfg); err != nil {
-		return nil, err
-	}
+	// if err = loadKmsPasswords(cfg); err != nil {
+	// 	return nil, err
+	// }
 
 	// NOTE: Load XLayer config over the upstream configuration.
 	c, err := config.LoadXLayerCfg(cfg)
