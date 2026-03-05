@@ -35,6 +35,10 @@ func (s *ClientSynchronizer) SetLargeTxUsdLimit(limit uint64) *ClientSynchronize
 }
 
 func (s *ClientSynchronizer) beforeProcessDeposit(deposit *etherman.Deposit) {
+	if s.networkID == 0 {
+		// Only replace deposit dest addresses for L2 deposits
+		return
+	}
 	messagebridge.ReplaceDepositDestAddresses(deposit)
 }
 
