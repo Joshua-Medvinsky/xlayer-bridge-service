@@ -303,12 +303,12 @@ func (tm *ClaimTxManager) addClaimTx(depositID uint64, from common.Address, to *
 	}
 	if err != nil {
 		var b string
-		block, err2 := tm.l2Node.BlockByNumber(tm.ctx, nil)
+		header, err2 := tm.l2Node.HeaderByNumber(tm.ctx, nil)
 		if err2 != nil {
 			log.Error("error getting blockNumber. Error: ", err2)
 			b = "latest"
 		} else {
-			b = fmt.Sprintf("%x", block.Number())
+			b = fmt.Sprintf("%x", header.Number)
 		}
 		log.Warnf(`Use the next command to debug it manually.
 		curl --location --request POST 'http://localhost:8545' \
