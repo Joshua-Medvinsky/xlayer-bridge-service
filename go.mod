@@ -189,4 +189,4 @@ require (
 	rsc.io/tmplfunc v0.0.3 // indirect
 )
 
-replace gitlab.okg.com/okcoin-commons/ok-kms-go => github.com/okx/mock_kms v0.2.0
+// replace gitlab.okg.com/okcoin-commons/ok-kms-go => github.com/okx/mock_kms v0.2.0
