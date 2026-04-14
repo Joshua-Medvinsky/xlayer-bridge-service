@@ -79,6 +79,9 @@ func (c *ComposeCompressClaim) GetCompressClaimParametersFromMonitoredTx(txs []c
 // GetCompressClaimParameters returns the parameters for the compressClaim method
 // txData = map [depositID] = txData
 func (c *ComposeCompressClaim) GetCompressClaimParameters(txsData map[uint64][]byte) (*CompressClaimParameters, error) {
+	if len(txsData) == 0 {
+		return nil, fmt.Errorf("txsData is empty, cannot compute compress claim parameters")
+	}
 	params := make(map[uint64]bridgeClaimXParams)
 	for depositID := range txsData {
 		data := txsData[depositID]
