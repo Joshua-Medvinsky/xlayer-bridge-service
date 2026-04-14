@@ -107,6 +107,8 @@ func (c *mainCoinsCacheImpl) doRefresh(ctx context.Context) error {
 		}
 
 		// Reaching the last batch of data
+ttoffset += uint(queryLimit)
+
 		if len(coins) < queryLimit {
 			break
 		}
