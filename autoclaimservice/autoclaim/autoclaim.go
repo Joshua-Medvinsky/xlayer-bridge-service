@@ -17,6 +17,12 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
+// bridgeHTTPClient is used for all HTTP calls to the bridge service.
+// An explicit timeout avoids relying on OS-level TCP defaults for failure detection.
+var bridgeHTTPClient = &http.Client{
+	Timeout: 30 * time.Second,
+}
+
 type autoclaim struct {
 	ctx context.Context
 	bm  *blockchainmanager.Client
@@ -233,7 +239,7 @@ func (ac *autoclaim) getProof(bridge *pb.Deposit) (*pb.GetProofResponse, error) 
 		log.Errorf("error creating newRequest. merkle-proof endpoint. Error: %v", err)
 		return nil, err
 	}
-	res, err := http.DefaultClient.Do(req)
+	res, err := bridgeHTTPClient.Do(req)
 	if err != nil {
 		log.Errorf("error doing the request. merkle-proof endpoint. Error: %v", err)
 		return nil, err
@@ -270,7 +276,7 @@ func (ac *autoclaim) getProofByGER(bridge *pb.Deposit, ger common.Hash) (*pb.Get
 		log.Errorf("error creating newRequest. merkle-proof-by-ger endpoint. Error: %v", err)
 		return nil, err
 	}
-	res, err := http.DefaultClient.Do(req)
+	res, err := bridgeHTTPClient.Do(req)
 	if err != nil {
 		log.Errorf("error doing the request. merkle-proof-by-ger endpoint. Error: %v", err)
 		return nil, err
@@ -327,7 +333,7 @@ func (ac *autoclaim) getPendingBridges(leafType uint32, destAddress common.Addre
 		log.Errorf("error creating newRequest. pending-bridges endpoint. Error: %v", err)
 		return nil, 0, err
 	}
-	res, err := http.DefaultClient.Do(req)
+	res, err := bridgeHTTPClient.Do(req)
 	if err != nil {
 		log.Errorf("error doing the request. pending-bridges endpoint. Error: %v", err)
 		return nil, 0, err
