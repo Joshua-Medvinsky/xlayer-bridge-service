@@ -2,6 +2,7 @@ package claimtxman
 
 import (
 	"context"
+	"sync"
 
 	"github.com/0xPolygonHermez/zkevm-bridge-service/utils"
 	"github.com/ethereum/go-ethereum/common"
@@ -13,6 +14,7 @@ const (
 )
 
 type NonceCache struct {
+	mu  sync.Mutex
 	ctx context.Context
 	// client is the ethereum client
 	l2Node     *utils.Client
@@ -32,6 +34,9 @@ func NewNonceCache(ctx context.Context, l2Node *utils.Client) (*NonceCache, erro
 }
 
 func (tm *NonceCache) GetNextNonce(from common.Address) (uint64, error) {
+	tm.mu.Lock()
+	defer tm.mu.Unlock()
+
 	nonce, err := tm.l2Node.NonceAt(tm.ctx, from, nil)
 	if err != nil {
 		return 0, err
